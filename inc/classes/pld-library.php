@@ -1,18 +1,18 @@
 <?php
 
-if (!class_exists('PLD_Library')) {
+if ( !class_exists( 'PLD_Library' ) ) {
 
     class PLD_Library {
 
         var $pld_settings;
 
         function __construct() {
-            $this->pld_settings = get_option('pld_settings');
+            $this->pld_settings = get_option( 'pld_settings' );
         }
 
-        function print_array($array) {
+        function print_array( $array ) {
             echo "<pre>";
-            print_r($array);
+            print_r( $array );
             echo "</pre>";
         }
 
@@ -26,7 +26,6 @@ if (!class_exists('PLD_Library')) {
         function get_default_settings() {
             $default_settings = array();
             $default_settings['basic_settings']['status'] = 0;
-            $default_settings['basic_settings']['post_types'] = array('post');
             $default_settings['basic_settings']['like_dislike_position'] = 'after';
             $default_settings['basic_settings']['like_dislike_display'] = 'both';
             $default_settings['basic_settings']['like_dislike_resistriction'] = 'cookie';
@@ -45,7 +44,7 @@ if (!class_exists('PLD_Library')) {
              *
              * @since 1.0.0
              */
-            return apply_filters('pld_default_settings', $default_settings);
+            return apply_filters( 'pld_default_settings', $default_settings );
         }
 
         /**
@@ -60,15 +59,79 @@ if (!class_exists('PLD_Library')) {
             $forward = @$_SERVER['HTTP_X_FORWARDED_FOR'];
             $remote = $_SERVER['REMOTE_ADDR'];
 
-            if (filter_var($client, FILTER_VALIDATE_IP)) {
+            if ( filter_var( $client, FILTER_VALIDATE_IP ) ) {
                 $ip = $client;
-            } elseif (filter_var($forward, FILTER_VALIDATE_IP)) {
+            } elseif ( filter_var( $forward, FILTER_VALIDATE_IP ) ) {
                 $ip = $forward;
             } else {
                 $ip = $remote;
             }
 
             return $ip;
+        }
+
+        /**
+         * Sanitizes Multi Dimensional Array
+         * @param array $array
+         * @param array $sanitize_rule
+         * @return array
+         *
+         * @since 1.0.0
+         */
+        function sanitize_array( $array = array(), $sanitize_rule = array() ) {
+            if ( !is_array( $array ) || count( $array ) == 0 ) {
+                return array();
+            }
+
+            foreach ( $array as $k => $v ) {
+                if ( !is_array( $v ) ) {
+
+                    $default_sanitize_rule = (is_numeric( $k )) ? 'html' : 'text';
+                    $sanitize_type = isset( $sanitize_rule[$k] ) ? $sanitize_rule[$k] : $default_sanitize_rule;
+                    $array[$k] = $this->sanitize_value( $v, $sanitize_type );
+                }
+                if ( is_array( $v ) ) {
+                    $array[$k] = $this->sanitize_array( $v, $sanitize_rule );
+                }
+            }
+
+            return $array;
+        }
+
+        /**
+         * Sanitizes Value
+         *
+         * @param type $value
+         * @param type $sanitize_type
+         * @return string
+         *
+         * @since 1.0.0
+         */
+        function sanitize_value( $value = '', $sanitize_type = 'text' ) {
+            switch( $sanitize_type ) {
+                case 'html':
+                    return $this->sanitize_html( $value );
+                    break;
+                case 'none':
+                    return $value;
+                    break;
+                default:
+                    return sanitize_text_field( $value );
+                    break;
+            }
+        }
+
+        /**
+         * Sanitizes the content by bypassing allowed html
+         *
+         * @param string $text
+         * @return string
+         *
+         * @since 1.0.0
+         */
+        function sanitize_html( $text ) {
+            $allowed_html = wp_kses_allowed_html( 'post' );
+            return wp_kses( $text, $allowed_html );
         }
 
     }
