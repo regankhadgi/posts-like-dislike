@@ -1,10 +1,10 @@
 === Posts Like Dislike ===
-Contributors: happy-coders, regankhadgi
+Contributors: Happy Coders,Regan Khadgi
 Donate link: http://wphappycoders.com/
 Tags: posts, post, custom post type,page, like, dislike, like dislike
 Requires at least: 5.0
-Tested up to: 6.0
-Stable tag: 1.0.8
+Tested up to: 6.1
+Stable tag: 1.0.9
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -82,6 +82,10 @@ We do have a shortcode [posts_like_dislike] which can also be used as custom fun
 7. Like Dislike Design Settings
 
 == Changelog ==
+= 1.0.9 = 
+* Fixed few undefined index warnings
+* Added fontawesome loading disable in the frontend option
+
 = 1.0.8 = 
 * WP 6.0 compatibility checked
 

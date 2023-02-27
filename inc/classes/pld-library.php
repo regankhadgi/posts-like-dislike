@@ -55,9 +55,9 @@ if (!class_exists('PLD_Library')) {
          * @since 1.0.0
          */
         function get_user_IP() {
-            $client = @$_SERVER['HTTP_CLIENT_IP'];
-            $forward = @$_SERVER['HTTP_X_FORWARDED_FOR'];
-            $remote = $_SERVER['REMOTE_ADDR'];
+            $client = (!empty($_SERVER['HTTP_CLIENT_IP'])) ? $_SERVER['HTTP_CLIENT_IP'] : '';
+            $forward = (!empty($_SERVER['HTTP_X_FORWARDED_FOR'])) ? $_SERVER['HTTP_X_FORWARDED_FOR'] : '';
+            $remote = (!empty($_SERVER['REMOTE_ADDR'])) ? $_SERVER['REMOTE_ADDR'] : '';
 
             if (filter_var($client, FILTER_VALIDATE_IP)) {
                 $ip = $client;
@@ -166,7 +166,5 @@ if (!class_exists('PLD_Library')) {
 
             return $url;
         }
-
     }
-
 }
