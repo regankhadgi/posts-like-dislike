@@ -82,9 +82,13 @@ if (!class_exists('PLD_Admin')) {
         }
 
         function restore_settings() {
+            if (isset($_POST['_wpnonce']) && wp_verify_nonce($_POST['_wpnonce'], 'pld-backend-ajax-nonce')) {
             $default_settings = $this->get_default_settings();
             update_option('pld_settings', $default_settings);
             die(__('Settings restored successfully.Redirecting...', PLD_TD));
+            }else{
+                die('No script kiddies please!!');
+            }
         }
 
         /**
