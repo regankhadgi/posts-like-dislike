@@ -1,10 +1,10 @@
 === Posts Like Dislike ===
 Contributors: Happy Coders,regankhadgi
 Donate link: http://wphappycoders.com/
-Tags: posts, post, custom post type,page, like, dislike, like dislike
+Tags: post, page, like, dislike, like dislike
 Requires at least: 5.0
-Tested up to: 6.4
-Stable tag: 1.1.4
+Tested up to: 7.1
+Stable tag: 1.1.6
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -15,7 +15,7 @@ Like Dislike for WordPress Posts | WordPress Page | Custom Post Types
 
 <strong>Posts Like Dislike</strong> increases the interaction with the WordPress posts/post types by enabling likes and dislikes buttons along with the count.
 
-= See full features list below: =
+= Posts Like Dislike Features =
 * Status
     - Enable or Disable Posts Like Dislike for posts/page or any other post types
 * Like Dislike Position
@@ -45,9 +45,16 @@ Like Dislike for WordPress Posts | WordPress Page | Custom Post Types
 [posts_like_dislike id=post_id]
 Please replace post_id with the id of the post or remove id parameter for considering the post id as the id of global $post object
 
+
 = Custom Function = 
 `<?php echo do_shortcode('[posts_like_dislike id=post_id]');?>`
 Please replace post_id with the id of the post or remove id parameter for considering the post id as the id of global $post object
+
+If you are using in your single.php template file then you can use below code 
+`<?php 
+$id = get_the_ID();
+echo do_shortcode("[posts_like_dislike post_id='$id']");
+?>`
     
 
 == Installation ==
@@ -79,15 +86,21 @@ Yes you can undo like or dislike by clicking the like or dislike. You can also g
 
 == Screenshots ==
 
-1. Like Dislike Icon Template 1
-2. Like Dislike Icon Template 2
-3. Like Dislike Icon Template 3
-4. Like Dislike Icon Template 4
-5. Like Dislike Icon Custom Template
-6. Like Dislike Basic Settings
-7. Like Dislike Design Settings
+1. Posts Like Dislike Icon Template 1
+2. Posts Like Dislike Icon Template 2
+3. Posts Like Dislike Icon Template 3
+4. Posts Like Dislike Icon Template 4
+5. Posts Like Dislike Icon Custom Template
+6. Posts Like Dislike Basic Settings
+7. Posts Like Dislike Design Settings
 
 == Changelog ==
+= 1.1.6 = 
+* Fix: User IP being saved in comments meta instead of post meta
+
+= 1.1.5 = 
+* Fix: Ommitted like dislike icon being appended in RSS content 
+
 = 1.1.4 = 
 * Fixed user ip related issue
 
