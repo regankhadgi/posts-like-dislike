@@ -1,0 +1,53 @@
+name: Update WordPress.org readme and assets
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wordpress-org-svn
+  cancel-in-progress: false
+
+env:
+  SLUG: posts-like-dislike
+
+jobs:
+  update:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Subversion
+        run: |
+          if ! command -v svn >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install --yes subversion
+          fi
+
+      - name: Verify metadata targets the current SVN release
+        shell: bash
+        run: |
+          svn_url="https://plugins.svn.wordpress.org/$SLUG"
+          live_version=$(svn cat "$svn_url/trunk/readme.txt" |
+            sed -nE 's/^Stable tag:[[:space:]]*([^[:space:]]+).*/\1/p')
+          stable_tag=$(sed -nE 's/^Stable tag:[[:space:]]*([^[:space:]]+).*/\1/p' readme.txt)
+
+          if [[ ! "$live_version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ || "$stable_tag" != "$live_version" ]]; then
+            echo "::error::The readme stable tag must match the current WordPress.org SVN release."
+            exit 1
+          fi
+
+          svn info --show-item revision "$svn_url/tags/$stable_tag/" >/dev/null
+
+      - name: Update plugin directory readme and assets
+        uses: 10up/action-wordpress-plugin-asset-update@2480306f6f693672726d08b5917ea114cb2825f7 # stable
+        env:
+          SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+          IGNORE_OTHER_FILES: 'true'
