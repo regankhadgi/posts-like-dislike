@@ -39,3 +39,11 @@ For readme edits and directory images for the current release, merge the edits i
 The action copies `readme.txt` and `.wordpress-org/` only. It updates the readme in SVN trunk and can update the stable tag’s readme. WordPress.org can lock tagged readmes when Release Confirmation is enabled. If the directory rejects a tagged readme change, publish the readme with the next plugin version. Verify the listing after the run.
 
 Both workflows share an SVN concurrency group. Let the active run finish before dispatching another update or pushing another release tag.
+
+## Test a release without publishing
+
+1. On a temporary branch based on `main`, scope the release workflow’s push trigger and job condition to that branch. Set `VERSION` to an unused version, use it in the preflight in place of `GITHUB_REF_NAME`, and match the branch’s plugin header, `PLD_VERSION`, and stable tag to it. In the preview preflight, check that `origin/main` is an ancestor of `HEAD`.
+2. Check that `SVN_USERNAME` and `SVN_PASSWORD` are available in a separate runner step that reports presence only. In the deploy action step, set `dry-run: true` and `generate-zip: true` and pass placeholder SVN credentials. The pinned action checks for nonempty credential values even in dry-run mode.
+3. Check the staged ZIP and compare the latest plugin SVN revision and stable tag before and after the run. Remove the temporary branch after the test. A dry run verifies packaging and SVN staging. Live SVN write access is verified when a release commits successfully.
+
+The [December 23, 2026 dry run](https://github.com/regankhadgi/posts-like-dislike/actions/runs/51290300145) passed the secret presence, version, PHP syntax, SVN staging, and ZIP checks. SVN stayed at revision `3716341` with stable tag `1.1.6`.

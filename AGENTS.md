@@ -18,6 +18,8 @@ Maintain the free WordPress plugin in this repository. GitHub `main` is the deve
 
 ## Verification
 
+For personal GitHub contribution credit, use `git var GIT_AUTHOR_IDENT` to check that your commit author email is linked to your GitHub account. Contributions from this repository appear after qualifying commits land on `main`.
+
 Run these checks from the plugin root.
 
 ```sh
