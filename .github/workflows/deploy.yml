@@ -19,6 +19,8 @@ jobs:
   deploy:
     if: github.event.created && !github.event.deleted
     runs-on: ubuntu-latest
+    outputs:
+      revision: ${{ steps.svn-result.outputs.revision }}
     steps:
       - name: Checkout release
         uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
@@ -73,8 +75,28 @@ jobs:
       - name: Check PHP syntax
         run: git ls-files -z -- '*.php' | xargs -0 -n 1 php -l
 
+      - name: Read SVN revision before deploy
+        id: svn-start
+        run: bash .github/scripts/wordpress-svn-revision.sh
+
       - name: Deploy plugin
         uses: 10up/action-wordpress-plugin-deploy@54bd289b8525fd23a5c365ec369185f2966529c2 # stable
         env:
           SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
           SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+
+      - name: Check for a new SVN revision
+        id: svn-result
+        env:
+          PREVIOUS_REVISION: ${{ steps.svn-start.outputs.revision }}
+        run: bash .github/scripts/wordpress-svn-revision.sh
+
+  record:
+    needs: deploy
+    if: needs.deploy.outputs.revision != ''
+    permissions:
+      contents: write
+    uses: ./.github/workflows/record-wordpress-deployment.yml
+    with:
+      revision: ${{ needs.deploy.outputs.revision }}
+      kind: release
