@@ -39,9 +39,3 @@ For readme edits and directory images for the current release, merge the edits i
 The action copies `readme.txt` and `.wordpress-org/` only. It updates the readme in SVN trunk and can update the stable tag’s readme. WordPress.org can lock tagged readmes when Release Confirmation is enabled. If the directory rejects a tagged readme change, publish the readme with the next plugin version. Verify the listing after the run.
 
 Both workflows share an SVN concurrency group. Let the active run finish before dispatching another update or pushing another release tag.
-
-## Record a successful deployment
-
-After a successful run that creates a new SVN revision, the receipt job commits a record under `.github/wordpress-deployments/` on `main`. It links the SVN changeset, source commit, and Actions run. Releases and metadata updates both produce receipts. Failed deployments and successful runs with no SVN changes produce none.
-
-GitHub Actions commits these records on behalf of `@regankhadgi` using the account’s GitHub-provided no-reply address as the author. The receipt job uses the repository’s `GITHUB_TOKEN` and is the only job with write access to GitHub contents. If it fails after SVN succeeds, rerun the failed receipt job from the original Actions run. Receipts are keyed by SVN revision.
