@@ -1,16 +1,18 @@
 <?php
+
+defined('ABSPATH') or exit;
 $pld_settings = $this->pld_settings;
 ?>
 <div class="wrap pld-wrap">
-    <div class="pld-header"><h3><?php _e('Posts Like Dislike', 'posts-like-dislike'); ?><span class="pld-avatar-holder"><img src="<?php echo PLD_IMG_DIR . '/avatar.jpeg'; ?>"/></span></h3></div>
+    <div class="pld-header"><h3><?php esc_html_e('Posts Like Dislike', 'posts-like-dislike'); ?><span class="pld-avatar-holder"><img src="<?php echo esc_url(PLD_IMG_DIR . '/avatar.jpeg'); ?>" alt=""/></span></h3></div>
     <div class="pld-clear"></div>
     <h2 class="nav-tab-wrapper wp-clearfix">
         <?php
         $pld_tabs = array(
-            'basic' => array('label' => __('Basic Settings', PLD_TD)),
-            'design' => array('label' => __('Design Settings', PLD_TD)),
-            'help' => array('label' => __('Help', PLD_TD)),
-            'about' => array('label' => __('About Us', PLD_TD))
+            'basic' => array('label' => __('Basic Settings', 'posts-like-dislike')),
+            'design' => array('label' => __('Design Settings', 'posts-like-dislike')),
+            'help' => array('label' => __('Help', 'posts-like-dislike')),
+            'about' => array('label' => __('About Us', 'posts-like-dislike'))
         );
         /**
          * Filters the tabs
@@ -24,7 +26,7 @@ $pld_settings = $this->pld_settings;
         foreach ($pld_tabs as $pld_tab => $pld_tab_detail) {
             $pld_tab_counter++;
             ?>
-            <a href="javascript:void(0);" class="nav-tab <?php echo ($pld_tab_counter == 1) ? 'nav-tab-active' : ''; ?> pld-tab-trigger" data-settings-ref="<?php echo $pld_tab; ?>"><?php echo $pld_tab_detail['label']; ?></a>
+            <a href="javascript:void(0);" class="nav-tab <?php echo ($pld_tab_counter == 1) ? 'nav-tab-active' : ''; ?> pld-tab-trigger" data-settings-ref="<?php echo esc_attr($pld_tab); ?>"><?php echo wp_kses_post($pld_tab_detail['label']); ?></a>
             <?php
         }
         ?>
@@ -52,16 +54,16 @@ $pld_settings = $this->pld_settings;
             <div class="pld-field-wrap pld-settings-action">
                 <label></label>
                 <div class="pld-field">
-                    <input type="submit" class="pld-settings-save-trigger button-primary" value="<?php _e('Save settings', PLD_TD); ?>"/>
-                    <input type="button" class="pld-settings-restore-trigger button-secondary" value="<?php _e('Restore settings', PLD_TD); ?>"/>
+                    <input type="submit" class="pld-settings-save-trigger button-primary" value="<?php esc_attr_e('Save settings', 'posts-like-dislike'); ?>"/>
+                    <input type="button" class="pld-settings-restore-trigger button-secondary" value="<?php esc_attr_e('Restore settings', 'posts-like-dislike'); ?>"/>
                 </div>
             </div>
         </form>
 
     </div>
     <div class="pld-info-wrap" style="display:none;">
-        <img src="<?php echo PLD_IMG_DIR . '/ajax-loader.gif'; ?>" class="pld-loader"/>
-        <span class="pld-info"><?php _e('Please wait.', PLD_TD); ?></span>
+        <img src="<?php echo esc_url(PLD_IMG_DIR . '/ajax-loader.gif'); ?>" class="pld-loader" alt=""/>
+        <span class="pld-info"><?php esc_html_e('Please wait.', 'posts-like-dislike'); ?></span>
         <span class="dashicons dashicons-dismiss pld-close-info"></span>
     </div>
 </div>

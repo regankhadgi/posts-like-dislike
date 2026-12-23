@@ -2,9 +2,9 @@
 Contributors: Happy Coders,regankhadgi
 Donate link: http://wphappycoders.com/
 Tags: post, page, like, dislike, like dislike
-Requires at least: 5.0
+Requires at least: 6.0
 Tested up to: 7.1
-Stable tag: 1.1.6
+Stable tag: 1.1.7
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -53,7 +53,7 @@ Please replace post_id with the id of the post or remove id parameter for consid
 If you are using in your single.php template file then you can use below code 
 `<?php 
 $id = get_the_ID();
-echo do_shortcode("[posts_like_dislike post_id='$id']");
+echo do_shortcode("[posts_like_dislike id='$id']");
 ?>`
     
 
@@ -61,7 +61,7 @@ echo do_shortcode("[posts_like_dislike post_id='$id']");
 
 1. Upload the plugin files to the `/wp-content/plugins/posts-like-dislike` directory, or install the plugin through the WordPress plugins screen directly.
 1. Activate the plugin through the 'Plugins' screen in WordPress
-1. Use the Posts Like Dislike settings page inside the Posts Menu to configure the plugin
+1. Go to Settings > Posts Like Dislike to configure the plugin.
 
 
 
@@ -95,6 +95,15 @@ Yes you can undo like or dislike by clicking the like or dislike. You can also g
 7. Posts Like Dislike Design Settings
 
 == Changelog ==
+= 1.1.7 =
+* Requires WordPress 6.0 or later.
+* Validate vote and undo requests before saving. Undo uses the recorded reaction and keeps counts at zero or above.
+* Keep voting controls usable after a request fails and display an error message.
+* Keep vote counts out of automatically generated excerpts.
+* Use accessible buttons for voting and preserve links for configured login pages.
+* Load public voting scripts and styles when controls are displayed.
+* Remove the Facebook embed from the settings screen.
+
 = 1.1.6 = 
 * Fix: User IP being saved in comments meta instead of post meta
 

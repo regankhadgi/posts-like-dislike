@@ -1,5 +1,7 @@
 <?php
 
+defined('ABSPATH') or exit;
+
 if(!class_exists('PLD_Init')){
 	class PLD_Init{
 		function __construct(){
@@ -7,7 +9,6 @@ if(!class_exists('PLD_Init')){
 		}
 		
 		function pld_init(){
-			load_plugin_textdomain( 'posts-like-dislike', false, plugin_basename( dirname( __FILE__ ) ) . '/languages' ); 
 			/**
 			 * Fires when Init hook is fired through plugin
 			 * 

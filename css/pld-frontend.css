@@ -6,10 +6,30 @@
     display: inline-block;
     min-width: 50px;
 }
-.pld-common-wrap > a.pld-like-dislike-trigger {
+.pld-common-wrap > .pld-like-dislike-trigger {
     text-decoration: none;
     box-shadow: 0 0 0 !important;
     border-bottom: 0;
+}
+button.pld-like-dislike-trigger {
+    appearance: none;
+    background: transparent;
+    border: 0;
+    color: inherit;
+    cursor: pointer;
+    font: inherit;
+    margin: 0;
+    padding: 0;
+}
+.pld-common-wrap > .pld-like-dislike-trigger:focus {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+}
+.pld-common-wrap > .pld-like-dislike-trigger[aria-disabled="true"] {
+    cursor: default;
+}
+.pld-status {
+    display: block;
 }
 .pld-count-wrap {
     margin-left: 5px;

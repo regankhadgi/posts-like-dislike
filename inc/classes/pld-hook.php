@@ -1,5 +1,7 @@
 <?php
 
+defined('ABSPATH') or exit;
+
 if (!class_exists('PLD_Hooks')) {
     class PLD_Hooks extends PLD_Library {
         public function __construct() {
@@ -11,9 +13,12 @@ if (!class_exists('PLD_Hooks')) {
         }
 
         public function posts_like_dislike($content) {
-            if (!is_feed()) {
-                include(PLD_PATH . '/inc/cores/like-dislike-render.php');
+            global $post;
+            if (!($post instanceof WP_Post) || empty($this->pld_settings['basic_settings']['status'])
+                || is_feed() || doing_filter('get_the_excerpt')) {
+                return $content;
             }
+            include(PLD_PATH . '/inc/cores/like-dislike-render.php');
             return $content;
         }
 
@@ -32,13 +37,13 @@ if (!class_exists('PLD_Hooks')) {
             $pld_settings = $this->pld_settings;
             echo "<style>";
             if ($pld_settings['design_settings']['icon_color'] != '') {
-                echo 'a.pld-like-dislike-trigger {color: ' . esc_attr($pld_settings['design_settings']['icon_color']) . ';}';
+                echo '.pld-common-wrap > .pld-like-dislike-trigger {color: ' . esc_attr($pld_settings['design_settings']['icon_color']) . ';}';
             }
             if ($pld_settings['design_settings']['count_color'] != '') {
                 echo 'span.pld-count-wrap {color: ' . esc_attr($pld_settings['design_settings']['count_color']) . ';}';
             }
             if (!empty($pld_settings['design_settings']['already_liked_disliked_color'])) {
-                echo 'a.pld-prevent.pld-undo-trigger  {color: ' . esc_html($pld_settings['design_settings']['already_liked_disliked_color']) . ';}';
+                echo '.pld-prevent.pld-undo-trigger {color: ' . esc_html($pld_settings['design_settings']['already_liked_disliked_color']) . ';}';
             }
             echo "</style>";
         }

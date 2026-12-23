@@ -1,4 +1,5 @@
 /.gitattributes export-ignore
+/.agents export-ignore
 /.github export-ignore
 /.wordpress-org export-ignore
 /AGENTS.md export-ignore

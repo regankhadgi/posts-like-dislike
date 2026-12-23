@@ -48,10 +48,20 @@ if (!class_exists('PLD_Admin')) {
         }
 
         function save_settings() {
-            if (isset($_POST['_wpnonce']) && wp_verify_nonce($_POST['_wpnonce'], 'pld-backend-ajax-nonce') && current_user_can('manage_options')) {
-                $_POST = stripslashes_deep($_POST);
-                parse_str($_POST['settings_data'], $settings_data);
+            if (isset($_POST['_wpnonce']) && is_string($_POST['_wpnonce'])
+                && wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['_wpnonce'])), 'pld-backend-ajax-nonce')
+                && current_user_can('manage_options')) {
+                if (!isset($_POST['settings_data']) || !is_string($_POST['settings_data'])) {
+                    wp_die(esc_html__('Invalid settings.', 'posts-like-dislike'));
+                }
+
+                // Sanitize individual fields after parsing the URL-encoded form.
+                // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+                parse_str(wp_unslash($_POST['settings_data']), $settings_data);
                 $settings_data = $this->sanitize_array($settings_data);
+                if (!isset($settings_data['pld_settings']) || !is_array($settings_data['pld_settings'])) {
+                    wp_die(esc_html__('Invalid settings.', 'posts-like-dislike'));
+                }
                 $pld_settings = $settings_data['pld_settings'];
                 /**
                  * Fires before storing the settings array into database
@@ -71,7 +81,7 @@ if (!class_exists('PLD_Admin')) {
                  * @since 1.0.0
                  */
                 update_option('pld_settings', apply_filters('pld_settings', $pld_settings));
-                die(__('Settings saved successfully', PLD_TD));
+                wp_die(esc_html__('Settings saved successfully', 'posts-like-dislike'));
             } else {
                 die('No script kiddies please!!');
             }
@@ -82,10 +92,12 @@ if (!class_exists('PLD_Admin')) {
         }
 
         function restore_settings() {
-            if (isset($_POST['_wpnonce']) && wp_verify_nonce($_POST['_wpnonce'], 'pld-backend-ajax-nonce') && current_user_can('manage_options')) {
+            if (isset($_POST['_wpnonce']) && is_string($_POST['_wpnonce'])
+                && wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['_wpnonce'])), 'pld-backend-ajax-nonce')
+                && current_user_can('manage_options')) {
                 $default_settings = $this->get_default_settings();
                 update_option('pld_settings', $default_settings);
-                die(__('Settings restored successfully.Redirecting...', PLD_TD));
+                wp_die(esc_html__('Settings restored successfully.Redirecting...', 'posts-like-dislike'));
             } else {
                 die('No script kiddies please!!');
             }
@@ -98,7 +110,7 @@ if (!class_exists('PLD_Admin')) {
          */
         function add_setting_link($links) {
             $settings_link = array(
-                '<a href="' . admin_url('options-general.php?page=posts-like-dislike') . '">' . __('Settings', PLD_TD) . '</a>',
+                '<a href="' . esc_url(admin_url('options-general.php?page=posts-like-dislike')) . '">' . esc_html__('Settings', 'posts-like-dislike') . '</a>',
             );
             return array_merge($links, $settings_link);
         }
@@ -119,11 +131,8 @@ if (!class_exists('PLD_Admin')) {
         }
 
         function save_pld_metabox($post_id) {
-            $nonce_name = isset($_POST['pld_metabox_nonce_field']) ? $_POST['pld_metabox_nonce_field'] : '';
-            $nonce_action = 'pld_metabox_nonce';
-
-            // Check if nonce is valid.
-            if (!wp_verify_nonce($nonce_name, $nonce_action)) {
+            if (!isset($_POST['pld_metabox_nonce_field']) || !is_string($_POST['pld_metabox_nonce_field'])
+                || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['pld_metabox_nonce_field'])), 'pld_metabox_nonce')) {
                 return;
             }
 
@@ -142,8 +151,8 @@ if (!class_exists('PLD_Admin')) {
                 return;
             }
             if (isset($_POST['pld_like_count'], $_POST['pld_dislike_count'])) {
-                $pld_like_count = sanitize_text_field($_POST['pld_like_count']);
-                $pld_dislike_count = sanitize_text_field($_POST['pld_dislike_count']);
+                $pld_like_count = sanitize_text_field(wp_unslash($_POST['pld_like_count']));
+                $pld_dislike_count = sanitize_text_field(wp_unslash($_POST['pld_dislike_count']));
                 update_post_meta($post_id, 'pld_like_count', $pld_like_count);
                 update_post_meta($post_id, 'pld_dislike_count', $pld_dislike_count);
             } else {

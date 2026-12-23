@@ -9,10 +9,11 @@ Maintain the free WordPress plugin in this repository. GitHub `main` is the deve
 
 ## Code and distribution
 
+- Save generated reports and project documentation in the `.agents/` directory at this repository root by default. This directory is excluded from release packages.
 - `posts-like-dislike.php` loads the plugin and defines its version and asset paths.
 - `inc/classes/` contains the activation, settings, hooks, AJAX, and enqueue code. `inc/cores/` and `inc/views/` handle rendering and templates.
 - `css/`, `js/`, `fonts/`, `images/`, and `languages/` ship with the plugin. The directory banners, icons, and screenshots are in `.wordpress-org/` and deploy to SVN `assets/`.
-- `readme.txt` drives the WordPress.org listing and changelog. Keep the plugin header version, `PLD_VERSION`, and the readme stable tag in sync when preparing a release.
+- `readme.txt` drives the WordPress.org listing and changelog. Keep the plugin header version, `PLD_VERSION`, and the readme stable tag in sync. Keep `Requires at least` in sync between the plugin header and readme.
 - Work directly with the committed PHP and assets. The plugin has no build step. Preserve compatibility with the WordPress versions declared in `readme.txt` and with existing settings, vote data, hooks, and the `[posts_like_dislike]` shortcode.
 - Use WordPress APIs for input validation, sanitizing, escaping, nonces, and capability checks. Keep the `posts-like-dislike` text domain for translatable strings.
 
@@ -27,7 +28,7 @@ git ls-files -z -- '*.php' | xargs -0 -n 1 php -l
 git diff --check
 ```
 
-Before a code release, activate the plugin in a local WordPress install. Verify the Posts Like Dislike settings page, automatic button placement, the shortcode, and vote and undo behavior for signed-in and signed-out visitors. Check an upgrade from the currently published version with existing votes and settings.
+Before a code release, verify on the minimum supported WordPress version (6.0) and a current supported version. Check the Posts Like Dislike settings page, automatic button placement, the shortcode, and vote and undo behavior for signed-in and signed-out visitors. Check an upgrade from the currently published version with existing votes and settings.
 
 ## Imported history
 

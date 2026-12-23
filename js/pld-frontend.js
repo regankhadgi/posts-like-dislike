@@ -21,93 +21,80 @@ function pld_getCookie(cname) {
 }
 
 jQuery(document).ready(function ($) {
-    var ajax_flag = 0;
-    $('body').on('click', '.pld-like-dislike-trigger', function () {
-        if (ajax_flag == 0) {
-            var restriction = $(this).data('restriction');
-            var post_id = $(this).data('post-id');
-            var trigger_type = $(this).data('trigger-type');
-            var selector = $(this);
-            var current_count = selector.closest('.pld-common-wrap').find('.pld-count-wrap').html();
-            var already_liked = selector.data('already-liked');
+    var pending = Object.create(null);
 
-            if (already_liked == 0) {
-                $.ajax({
-                    type: 'post',
-                    url: pld_js_object.admin_ajax_url,
-                    data: {
-                        post_id: post_id,
-                        action: 'pld_post_ajax_action',
-                        type: trigger_type,
-                        _wpnonce: pld_js_object.admin_ajax_nonce
-                    },
-                    beforeSend: function (xhr) {
-                        ajax_flag = 1;
-
-                    },
-                    success: function (res) {
-                        ajax_flag = 0;
-                        res = $.parseJSON(res);
-                        if (res.success) {
-                            var cookie_name = 'pld_' + post_id;
-                            var latest_count = res.latest_count;
-                            selector.closest('.pld-common-wrap').find('.pld-count-wrap').html(latest_count);
-                            if (restriction != 'no') {
-                                selector.closest('.pld-like-dislike-wrap').find('a').data('already-liked', 1);
-                                selector.addClass('pld-undo-trigger');
-                                selector.closest('.pld-like-dislike-wrap').find('.pld-like-dislike-trigger').addClass('pld-prevent');
-                            }
-                        }
-                    }
-
-                });
-            }
+    $('body').on('click', 'button.pld-like-dislike-trigger, a.pld-like-dislike-trigger', function (event) {
+        var trigger = $(this);
+        if (trigger.is('a') && trigger.attr('href') !== 'javascript:void(0)') {
+            return;
         }
+        event.preventDefault();
+
+        var postId = trigger.attr('data-post-id');
+        var restriction = trigger.attr('data-restriction');
+        var undo = trigger.hasClass('pld-undo-trigger');
+        if (!postId || pending[postId] || (!undo && trigger.attr('data-already-liked') === '1')) {
+            return;
+        }
+
+        var controls = $('.pld-like-dislike-trigger').filter(function () {
+            return $(this).attr('data-post-id') === postId;
+        });
+        var status = trigger.closest('.pld-like-dislike-wrap').find('.pld-status');
+        pending[postId] = true;
+        controls.closest('.pld-like-dislike-wrap').find('.pld-status').text('');
+
+        function showError(response) {
+            status.text(response && response.message ? response.message : pld_js_object.vote_error);
+        }
+
+        $.ajax({
+            type: 'POST',
+            url: pld_js_object.admin_ajax_url,
+            dataType: 'json',
+            data: {
+                action: undo ? 'pld_post_undo_ajax_action' : 'pld_post_ajax_action',
+                post_id: postId,
+                type: trigger.attr('data-trigger-type'),
+                response_format: 'json',
+                _wpnonce: pld_js_object.admin_ajax_nonce
+            }
+        }).done(function (response) {
+            if (!response || !response.success || typeof response.latest_count !== 'number') {
+                showError(response);
+                return;
+            }
+
+            var voted = restriction !== 'no' && !undo;
+            controls.each(function () {
+                var control = $(this);
+                var reaction = control.attr('data-trigger-type');
+                var selected = voted && reaction === response.type;
+
+                if (reaction === response.type) {
+                    var showZero = control.closest('.pld-like-dislike-wrap').attr('data-display-zero') === '1';
+                    control.closest('.pld-common-wrap').find('.pld-count-wrap')
+                        .text(response.latest_count || showZero ? response.latest_count : '');
+                }
+
+                control.attr('data-already-liked', voted ? '1' : '0')
+                    .data('already-liked', voted ? 1 : 0)
+                    .toggleClass('pld-prevent', voted)
+                    .toggleClass('pld-undo-trigger', selected)
+                    .toggleClass('pld-undo-' + reaction + '-trigger', selected);
+                if (restriction !== 'no' && control.is('button')) {
+                    control.attr({
+                        'aria-pressed': selected ? 'true' : 'false',
+                        'aria-disabled': voted && !selected ? 'true' : 'false'
+                    });
+                }
+            });
+        }).fail(function (request) {
+            showError(request.responseJSON);
+        }).always(function () {
+            delete pending[postId];
+        });
     });
 
-
-    $('.pld-like-dislike-wrap br,.pld-like-dislike-wrap p').remove();
-
-    $('body').on('click', '.pld-undo-trigger', function () {
-        if (ajax_flag == 0) {
-            var selector = $(this);
-            var post_id = $(this).data('post-id');
-            var trigger_type = $(this).data('trigger-type');
-            var current_count = selector.closest('.pld-common-wrap').find('.pld-count-wrap').html();
-            var like_dislike_flag = 1;
-            var already_liked = $(this).data('already-liked');
-            var restriction_type = $(this).data('restriction');
-            if (already_liked == 1) {
-                $.ajax({
-                    type: 'post',
-                    url: pld_js_object.admin_ajax_url,
-                    data: {
-                        post_id: post_id,
-                        action: 'pld_post_undo_ajax_action',
-                        type: trigger_type,
-                        _wpnonce: pld_js_object.admin_ajax_nonce
-                    },
-                    beforeSend: function (xhr) {
-                        ajax_flag = 1;
-                    },
-                    success: function (res) {
-                        ajax_flag = 0;
-                        res = $.parseJSON(res);
-                        if (res.success) {
-                            var latest_count = res.latest_count;
-                            selector.closest('.pld-common-wrap').find('.pld-count-wrap').html(latest_count);
-                            if (restriction_type != 'no') {
-                                selector.closest('.pld-like-dislike-wrap').find('.pld-like-dislike-trigger').data('already-liked', 0);
-                                selector.removeClass('pld-undo-trigger');
-                                selector.closest('.pld-like-dislike-wrap').find('.pld-like-dislike-trigger').removeClass('pld-prevent');
-                            }
-                        }
-                    }
-
-                });
-            }
-        }
-    });
-
-
+    $('.pld-like-dislike-wrap br, .pld-like-dislike-wrap p').remove();
 });
