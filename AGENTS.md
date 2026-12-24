@@ -28,7 +28,9 @@ git ls-files -z -- '*.php' | xargs -0 -n 1 php -l
 git diff --check
 ```
 
-Before a code release, verify on the minimum supported WordPress version (6.0) and a current supported version. Check the Posts Like Dislike settings page, automatic button placement, the shortcode, and vote and undo behavior for signed-in and signed-out visitors. Check an upgrade from the currently published version with existing votes and settings.
+Before every release, verify on the minimum supported WordPress version (6.0) and the [latest stable WordPress release](https://api.wordpress.org/core/stable-check/1.0/). Check the Posts Like Dislike settings page, automatic button placement, the shortcode, and vote and undo behavior for signed-in and signed-out visitors. Check an upgrade from the currently published version with existing votes and settings.
+
+After testing passes, set `Tested up to` in `readme.txt` to the latest stable major.minor version. Run `bash .github/check-tested-up-to.sh` before tagging or publishing metadata. Both deployment workflows enforce this check.
 
 ## Imported history
 

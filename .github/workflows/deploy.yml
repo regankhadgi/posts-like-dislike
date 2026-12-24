@@ -26,6 +26,9 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
+      - name: Check Tested up to against stable WordPress
+        run: bash .github/check-tested-up-to.sh
+
       - name: Install Subversion
         run: |
           if ! command -v svn >/dev/null; then
