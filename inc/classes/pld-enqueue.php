@@ -27,15 +27,24 @@ if (!class_exists('PLD_Enqueue')) {
              */
             if (apply_filters('pld_enqueue_frontend_assets', false)) {
                 $this->register_frontend_assets();
-            }
-        }
-
-        public function register_frontend_assets() {
-            if (wp_script_is('pld-frontend', 'enqueued')) {
                 return;
             }
 
-            $pld_settings = get_option('pld_settings');
+            // Print icon styles in the head even when controls render after wp_head.
+            global $wp_query;
+            $settings = get_option('pld_settings');
+            $types = !empty($settings['basic_settings']['status'])
+                ? (array) ($settings['basic_settings']['post_types'] ?? array()) : array();
+            foreach ($wp_query->posts ?? array() as $post) {
+                if ($post instanceof WP_Post && (in_array($post->post_type, $types, true)
+                    || has_shortcode($post->post_content, 'posts_like_dislike'))) {
+                    $this->enqueue_frontend_styles($settings);
+                    break;
+                }
+            }
+        }
+
+        private function enqueue_frontend_styles($pld_settings) {
             if (empty($pld_settings['design_settings']['disable_fontawesome'])) {
                 /**
                  * Fontawesome 5 support 
@@ -45,6 +54,16 @@ if (!class_exists('PLD_Enqueue')) {
                 wp_enqueue_style('pld-font-awesome', PLD_CSS_DIR . '/fontawesome/css/all.min.css', array(), PLD_VERSION);
             }
             wp_enqueue_style('pld-frontend', PLD_CSS_DIR . '/pld-frontend.css', array(), PLD_VERSION);
+        }
+
+        public function register_frontend_assets() {
+            if (wp_script_is('pld-frontend', 'enqueued')) {
+                return;
+            }
+
+            // Keep the render-time fallback for widgets and secondary queries.
+            $pld_settings = get_option('pld_settings');
+            $this->enqueue_frontend_styles($pld_settings);
             wp_enqueue_script('pld-frontend', PLD_JS_DIR . '/pld-frontend.js', array('jquery'), PLD_VERSION, true);
             $ajax_nonce = wp_create_nonce('pld-ajax-nonce');
 
