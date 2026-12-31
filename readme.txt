@@ -1,7 +1,7 @@
 === Posts Like Dislike ===
 Contributors: Happy Coders,regankhadgi
 Donate link: http://wphappycoders.com/
-Tags: like button, dislike button, post voting, upvote, feedback
+Tags: like button, dislike button, post voting, upvote, post likes
 Requires at least: 6.0
 Tested up to: 7.2
 Stable tag: 1.1.8
